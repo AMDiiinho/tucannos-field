@@ -3,19 +3,7 @@
   "assets": [
     {
       "export": 2,
-      "name": "spr_crate_01_a"
-    },
-    {
-      "export": 2,
-      "name": "spr_crate_01_b"
-    },
-    {
-      "export": 2,
-      "name": "spr_door"
-    },
-    {
-      "export": 2,
-      "name": "spr_player_house_lv1"
+      "name": "spr_player_side_walk"
     }
   ]
 }

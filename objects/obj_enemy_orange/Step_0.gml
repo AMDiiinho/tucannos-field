@@ -97,7 +97,7 @@ else if (rolando) {
 
     // rolando machuca o player (depois de uns quadros, pra não acertar quem acabou de bater)
     if (rola_tempo > 12 && place_meeting(x, y, obj_player)) {
-        with (obj_player) tomar_dano(other.dano_rolando);
+        with (obj_player) tomar_dano();
     }
 
     if (batidas >= 3 || rola_tempo >= 180) {
@@ -249,6 +249,6 @@ else if (instance_exists(obj_player)) {
 
     // encostou no player
     if (place_meeting(x, y, obj_player)) {
-        with (obj_player) tomar_dano(other.dano_toque);
+        with (obj_player) tomar_dano();
     }
 }

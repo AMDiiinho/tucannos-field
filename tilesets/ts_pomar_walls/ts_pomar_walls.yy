@@ -8,7 +8,7 @@
     "TileSerialiseData":[],
   },
   "name":"ts_pomar_walls",
-  "out_columns":1,
+  "out_columns":5,
   "out_tilehborder":2,
   "out_tilevborder":2,
   "parent":{
@@ -18,8 +18,8 @@
   "resourceType":"GMTileSet",
   "resourceVersion":"2.0",
   "spriteId":{
-    "name":"spr_pomar_walls",
-    "path":"sprites/spr_pomar_walls/spr_pomar_walls.yy",
+    "name":"spr_pomar_walls1",
+    "path":"sprites/spr_pomar_walls1/spr_pomar_walls1.yy",
   },
   "spriteNoExport":false,
   "textureGroupId":{
@@ -34,5 +34,5 @@
   "tileWidth":16,
   "tilexoff":0,
   "tileyoff":0,
-  "tile_count":2,
+  "tile_count":24,
 }
