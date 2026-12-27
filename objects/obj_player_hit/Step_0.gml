@@ -26,10 +26,9 @@ var _eu = id;
 with (obj_orange_boss) {
     if (ds_list_find_index(_eu.atingidos, id) == -1
         && rectangle_in_rectangle(_eu.bbox_left, _eu.bbox_top, _eu.bbox_right, _eu.bbox_bottom, x - 30, y - 56, x + 30, y) > 0
-        && vulneravel(_eu.forte)) {
+        && vulneravel()) {
         ds_list_add(_eu.atingidos, id);
-        var _rebate = (_eu.forte && estado == "rolar" && fase == 1);
-        var _hs = _rebate ? 9 : (_eu.forte ? 6 : 3);   // rebater a bola pesa mais
+        var _hs = _eu.forte ? 6 : 3;
         obj_player.hitstop = _hs;
         hitstop = _hs;
         global.shake = _eu.forte ? 6 : 2;

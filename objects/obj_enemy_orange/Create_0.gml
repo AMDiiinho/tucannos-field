@@ -13,10 +13,6 @@ caminho_ok    = false;
 caminho_i     = 1;
 caminho_timer = irandom(20);   // cada laranja recalcula num momento diferente
 
-// dano no player
-dano_toque   = 10;
-dano_rolando = 15;
-
 // levando golpe (piscada branca)
 levando_hit = false;
 hit_tempo   = 12;   // quadros piscando antes de sair rolando

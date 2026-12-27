@@ -11,7 +11,7 @@ if (!rebatido) {
     // acertou o player
     var _p = instance_place(x, y, obj_player);
     if (_p != noone) {
-        with (_p) tomar_dano(other.dano);
+        with (_p) tomar_dano();
         instance_destroy();
         exit;
     }

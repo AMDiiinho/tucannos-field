@@ -13,10 +13,22 @@ if (_mirando && fase < 4) exit;   // está fora da tela: só a sombra
 // ---------- corpo e íris ----------
 // amassada antes de pular, treme 1 px para os lados (nos pulinhos, só no finzinho)
 var _treme = (fase == 0) && ((estado == "pulao" && tempo > 6) || (estado == "perseguir" && tempo > 8));
+_treme = _treme || (estado == "tonta" && tonta_t - tempo < TONTA_AVISO);   // vai acordar
 var _tx = _treme ? (((tempo div 2) mod 2 == 0) ? 1 : -1) : 0;
 
 var _px = x + _tx;
 var _py = round(y - z);
+
+// estrelas da tontura: as da laranja pequena (spr_enemy_orange_stun) no dobro do tamanho, girando em volta da cabeça
+var _estrelas = function(_px, _py, _frente) {
+    for (var _i = 0; _i < 3; _i++) {
+        var _a = (tempo * 5 + _i * 120) mod 360;
+        if ((_a < 180) != _frente) continue;           // metade da volta passa por trás dela
+        // quadros 0 a 5: clara, na frente; 6 a 11: escura, atrás (troca a cada 30 graus)
+        draw_sprite(spr_orange_boss_stars, _a div 30, round(_px + dcos(_a) * 30), round(_py + dsin(_a) * 8));
+    }
+};
+if (estado == "tonta") _estrelas(x, y - 72 * esc_y, false);
 
 if (piscar > 0) gpu_set_fog(true, c_white, 0, 0);
 
@@ -38,3 +50,5 @@ else {
 }
 
 if (piscar > 0) gpu_set_fog(false, c_white, 0, 0);
+
+if (estado == "tonta") _estrelas(x, y - 72 * esc_y, true);

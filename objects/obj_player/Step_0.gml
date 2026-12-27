@@ -17,15 +17,20 @@ var _dt_energia = min(delta_time / 1000000, 0.05);
 if (espera_recarga > 0) espera_recarga -= _dt_energia;
 else energia = min(energia_max, energia + VEL_RECARGA * _dt_energia);
 
+// barrinha: desce rápido até a energia de verdade e some um tempo depois do último ataque
+if (barra_mostrada > energia) barra_mostrada = max(energia, barra_mostrada - energia_max / BARRA_ESVAZIA * _dt_energia);
+else barra_mostrada = energia;
+if (barra_tempo > 0) barra_tempo -= _dt_energia;
+
 // acabou de encher: o tucano pisca branco
 if (brilho > 0) brilho--;
 if (energia < energia_max) barra_cheia = false;
 else if (!barra_cheia) { barra_cheia = true; brilho = 10; }
 
 // ---- só pra testar: apaga depois ----
-if (keyboard_check_pressed(ord("1"))) tomar_dano(5);
-if (keyboard_check_pressed(ord("2"))) tomar_dano(20);
-if (keyboard_check_pressed(ord("3"))) curar(15);
+if (keyboard_check_pressed(ord("1"))) tomar_dano();
+if (keyboard_check_pressed(ord("2"))) tomar_dano(2);
+if (keyboard_check_pressed(ord("3"))) curar();
 
 
 //ATAQUE
@@ -87,8 +92,7 @@ if (atacando) {
             var hs = lengthdir_x(vel_ataque, d);
             var vs = lengthdir_y(vel_ataque, d);
 
-            if (!place_meeting(x + hs, y, obj_wall)) x += hs;
-            if (!place_meeting(x, y + vs, obj_wall)) y += vs;
+            mover(hs, vs);
         }
 
         frame_anterior = image_index;
@@ -127,8 +131,7 @@ var andando = (hor != 0 || ver != 0);
 if (andando) {
     var dir = point_direction(0, 0, hor, ver);
 
-    x += lengthdir_x(vel, dir);
-    y += lengthdir_y(vel, dir);
+    mover(lengthdir_x(vel, dir), lengthdir_y(vel, dir));
 }
 
 

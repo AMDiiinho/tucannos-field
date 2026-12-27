@@ -2,20 +2,14 @@
 if (flag("venceu_laranja_gigante")) { instance_destroy(); exit; }   // já foi derrotada: não volta
 
 // ---------- ajustes ----------
-hp_max = 150;            // alta para testar; para valer, uns 40
-DANO_FRACO = 1;          // golpe do tucano com a barra incompleta
-DANO_FORTE = 3;          // golpe com a barra cheia
-DANO_FORTE_TONTA = 6;    // golpe com a barra cheia nela tonta (e encerra a tontura)
-DANO_REBATE      = 8;    // rebatida, quando bate na parede
+hp_max = 200;
+// numa recarga da barra cabem ~7 golpes fracos: compare com isso ao mexer no golpe forte
+DANO_FRACO = 5;          // golpe do tucano com a barra incompleta
+DANO_FORTE = 10;         // golpe com a barra cheia
+DANO_FORTE_TONTA = 20;   // golpe com a barra cheia nela tonta (e encerra a tontura)
 
 DERRUBA_TONTA = 45;      // golpe forte nos pulinhos: tontura curta
-REBATE_VEL    = 5;       // velocidade da bola rebatida
-REBATE_TONTA  = 150;     // tontura longa depois do rebate
 EMPURRA_VEL   = 5;       // empurrão do golpe forte nela tonta
-
-DANO_TOQUE  = 10;        // dano no tucano
-DANO_ROLAR  = 15;
-DANO_PULAO  = 20;
 
 // perseguir (pulinhos)
 PULO_DIST   = 44;        // px por pulinho
@@ -40,17 +34,24 @@ ALTO_TONTA  = 80;        // abertura depois da queda
 ROLA_PREP    = 40;       // aviso: gira no lugar
 ROLA_VEL     = 3.2;
 ROLA_BATIDAS = 6;        // ricochetes até parar
-ROLA_TONTA   = 120;      // abertura depois de rolar
+ROLA_ANG_MIN = 25;       // depois de bater, nunca sai mais reta que isso (em graus)
+ROLA_TONTA   = 170;      // abertura depois de rolar (maior que uma recarga da barra: 125 quadros)
+
+TONTA_AVISO  = 30;       // últimos quadros da tontura: treme, avisando que vai acordar
 
 // tremidas da tela: [quadros, força em px]
 TREME_PULO     = [6, 1];
 TREME_PULAO    = [28, 5];
 TREME_RICOCHET = [12, 2];
-TREME_REBATE   = [20, 4];
 
 // distorção do corpo (mola): achata, estica e balança até voltar ao normal
 MOLA_FORCA = 0.22;       // maior = reage mais rápido
 MOLA_FREIO = 0.74;       // perto de 1 = balança mais tempo
+
+// barra de vida (embaixo da tela)
+RASTRO_ESPERA = 35;      // quadros que o rastro fica parado depois do último golpe
+RASTRO_TEMPO  = 100;     // quadros que ele levaria para descer a barra inteira
+BARRA_TREME   = 14;      // quadros de tremida da barra
 
 // corpo no chão, a partir da origem (pés)
 CORPO_W = 28;            // metade da largura
@@ -58,6 +59,11 @@ CORPO_H = 30;            // altura da base que bate nas paredes
 
 // ---------- estado ----------
 hp      = hp_max;
+vida_ultima   = hp;      // valor do quadro anterior, para perceber o dano
+vida_rastro   = hp;      // o rastro claro atrás do vermelho
+rastro_espera = 0;
+barra_treme   = 0;
+barra_forca   = 1;       // px da tremida: golpe forte treme mais
 estado  = "";
 fase    = 0;             // etapa dentro do estado
 tempo   = 0;             // quadros desde que a etapa começou
@@ -76,7 +82,6 @@ giro     = 0;            // quanto já girou rolando, em graus (escolhe o quadro
 lado     = 1;            // 1 = rola para a direita, -1 = para a esquerda (espelha o sprite)
 tonta_t  = 0;
 tonta_curta = false;     // derrubada nos pulinhos (depois ataca em vez de voltar a pular)
-rebatida = false;        // o tucano rebateu a bola
 emp_vel  = 0;
 
 piscar   = 0;            // piscada branca ao levar golpe
@@ -97,7 +102,6 @@ mudar_estado = function(_novo) {
     tempo  = 0;
     z      = 0;
     giro   = 0;
-    rebatida = false;
     if (_novo == "perseguir") pulos = irandom_range(PULOS_MIN, PULOS_MAX);
 };
 
@@ -142,6 +146,19 @@ mover_para = function(_nx, _ny) {
     while (y != _ny) { var _s = sign(_ny - y); if (bate(x, y + _s)) break; y += _s; }
 };
 
+/// direção quase reta (na horizontal ou na vertical)? inclina para o lado do tucano,
+/// senão ela fica indo e voltando na mesma linha
+inclinar = function(_dir) {
+    var _eixo = round(_dir / 90) * 90;                 // 0, 90, 180, 270 ou 360
+    var _d    = angle_difference(_dir, _eixo);
+    if (abs(_d) >= ROLA_ANG_MIN) return _dir;
+
+    var _alvo = angle_difference(point_direction(x, y, obj_player.x, obj_player.y), _eixo);
+    var _lado = sign(dsin(_alvo));                     // de que lado do eixo o tucano está
+    if (_lado == 0) _lado = (_d != 0) ? sign(_d) : choose(-1, 1);
+    return (_eixo + _lado * ROLA_ANG_MIN + 360) mod 360;
+};
+
 /// o tucano está em cima da base dela? (_f aumenta a área)
 encosta_player = function(_f = 1) {
     if (!instance_exists(obj_player)) return false;
@@ -149,20 +166,12 @@ encosta_player = function(_f = 1) {
     var _dy = (obj_player.y - (y - 12)) / (20 * _f);
     return _dx * _dx + _dy * _dy <= 1;
 };
-/// o tucano já começou um golpe forte virado para ela? (quem vai rebater a bola não leva dano dela)
-vai_rebater = function() {
-    if (!obj_player.atacando || !obj_player.golpe_forte) return false;
-    var _olhar = [180, 0, 270, 90];   // esquerda, direita, baixo, cima (igual ao "face" do tucano)
-    var _dir   = point_direction(obj_player.x, obj_player.y - 10, x, y - 26);
-    return abs(angle_difference(_olhar[obj_player.face], _dir)) <= 70;
-};
-machucar = function(_dano) { with (obj_player) tomar_dano(_dano); };
+machucar = function() { with (obj_player) tomar_dano(); };
 
 // ---------- levar golpe ----------
-/// dá para acertar agora? (no alto, nunca; rolando, só com a barra cheia)
-vulneravel = function(_forte) {
+/// dá para acertar agora? (só no alto não dá; rolando ela leva o dano, mas não para nem desvia)
+vulneravel = function() {
     if (z >= 20) return false;
-    if (estado == "rolar" && fase == 1) return _forte && !rebatida;
     return true;
 };
 
@@ -178,19 +187,10 @@ ferir = function(_d) {
 
 /// golpe do tucano: o fraco só machuca, o forte muda o estado dela
 tomar_hit = function(_forte, _dir) {
-    if (!vulneravel(_forte)) return;
+    if (!vulneravel()) return;
     if (!_forte) { ferir(DANO_FRACO); return; }
 
-    if (estado == "rolar" && fase == 1) {
-        // rebate a bola: ela sai voando na direção do golpe
-        rebatida = true;
-        rola_dir = _dir;
-        rola_ax  = 0;
-        rola_ay  = 0;
-        tempo    = 0;
-        piscar   = 8;
-    }
-    else if (estado == "tonta") {
+    if (estado == "tonta") {
         // fecha a abertura: dano alto e empurrão
         if (!ferir(DANO_FORTE_TONTA)) return;
         mudar_estado("empurrada");

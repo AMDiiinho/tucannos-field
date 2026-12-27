@@ -1,4 +1,16 @@
 if (piscar > 0) piscar--;
+
+// barra de vida: treme e deixa um rastro (antes do hitstop, para reagir na hora do golpe)
+if (hp < vida_ultima) {
+    barra_treme   = BARRA_TREME;
+    barra_forca   = (vida_ultima - hp >= DANO_FORTE) ? 2 : 1;
+    rastro_espera = RASTRO_ESPERA;
+}
+vida_ultima = hp;
+if (barra_treme > 0) barra_treme--;
+if (rastro_espera > 0) rastro_espera--;
+else vida_rastro = max(hp, vida_rastro - hp_max / RASTRO_TEMPO);
+
 if (hitstop > 0) { hitstop--; exit; }
 if (!instance_exists(obj_player)) exit;
 
@@ -45,7 +57,7 @@ switch (estado) {
                 }
                 break;
         }
-        if (z < 10 && encosta_player()) machucar(DANO_TOQUE);
+        if (z < 10 && encosta_player()) machucar();
         break;
 
     // ===== PULÃO: sobe, mira com a sombra e cai em cima do tucano =====
@@ -87,7 +99,7 @@ switch (estado) {
                 if (tempo >= ALTO_CAIR) {
                     z = 0;
                     tremer_tela(TREME_PULAO);
-                    if (encosta_player(1.15)) machucar(DANO_PULAO);
+                    if (encosta_player(1.15)) machucar();
                     ficar_tonta(ALTO_TONTA);
                     esc_x = 1.4; esc_y = 0.55; esc_vx = 0; esc_vy = 0;
                 }
@@ -109,12 +121,8 @@ switch (estado) {
                 }
                 break;
             case 1:   // rolando
-                var _vel = rebatida ? REBATE_VEL : ROLA_VEL;
-                // encostou em quem já começou o golpe forte: trava girando contra ele até o bico acertar
-                var _travada = (!rebatida && encosta_player() && vai_rebater());
-                if (_travada) _vel = 0;
-                rola_ax += lengthdir_x(_vel, rola_dir);
-                rola_ay += lengthdir_y(_vel, rola_dir);
+                rola_ax += lengthdir_x(ROLA_VEL, rola_dir);
+                rola_ay += lengthdir_y(ROLA_VEL, rola_dir);
                 var _hx = lengthdir_x(1, rola_dir);
                 var _hy = lengthdir_y(1, rola_dir);
                 var _bateu = false;
@@ -132,19 +140,13 @@ switch (estado) {
                     rola_ay -= _s;
                 }
                 rola_dir = point_direction(0, 0, _hx, _hy);
+                if (_bateu) rola_dir = inclinar(rola_dir);   // a 1ª investida mira certo; só o ricochete inclina
+                _hx = lengthdir_x(1, rola_dir);
                 if (abs(_hx) > 0.1) lado = sign(_hx);
-                giro += _travada ? 10 : 7 * _vel / ROLA_VEL;
+                giro += 7;
 
-                if (!rebatida && !_travada && encosta_player() && !vai_rebater()) machucar(DANO_ROLAR);
-                if (_bateu && rebatida) {
-                    // a bola rebatida se arrebenta na parede: abertura longa
-                    tremer_tela(TREME_REBATE);
-                    if (!ferir(DANO_REBATE)) exit;
-                    ficar_tonta(REBATE_TONTA);
-                    esc_x = 0.7; esc_y = 1.25; esc_vx = 0; esc_vy = 0;
-                    hitstop = 5;
-                }
-                else if (_bateu) {
+                if (encosta_player()) machucar();
+                if (_bateu) {
                     batidas++;
                     tremer_tela(TREME_RICOCHET);
                     if (batidas >= ROLA_BATIDAS) ficar_tonta(ROLA_TONTA);
