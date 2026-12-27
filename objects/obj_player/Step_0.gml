@@ -17,6 +17,11 @@ var _dt_energia = min(delta_time / 1000000, 0.05);
 if (espera_recarga > 0) espera_recarga -= _dt_energia;
 else energia = min(energia_max, energia + VEL_RECARGA * _dt_energia);
 
+// acabou de encher: o tucano pisca branco
+if (brilho > 0) brilho--;
+if (energia < energia_max) barra_cheia = false;
+else if (!barra_cheia) { barra_cheia = true; brilho = 10; }
+
 // ---- só pra testar: apaga depois ----
 if (keyboard_check_pressed(ord("1"))) tomar_dano(5);
 if (keyboard_check_pressed(ord("2"))) tomar_dano(20);

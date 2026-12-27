@@ -30,6 +30,8 @@ energia_max = 100;
 ATRASO_RECARGA = 0.8;   // s sem recarregar depois do ataque
 VEL_RECARGA    = 80;    // pontos/s
 espera_recarga = 0;
+barra_cheia = true;     // para perceber o momento em que ela enche
+brilho      = 0;        // quadros piscando branco: "o golpe forte está pronto"
 invul       = 0;
 invul_tempo = 60;   // 1 s sem tomar dano de novo
 
