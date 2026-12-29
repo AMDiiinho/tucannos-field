@@ -209,9 +209,8 @@ morrer = function() {
     global.flags[$ "venceu_laranja_gigante"] = true;
     global.shake = 20;
     global.shake_forca = 3;
-    // usa a camada do tucano: ao mudar o depth, a laranja deixa de ter camada própria
-    var _camada = instance_exists(obj_player) ? obj_player.layer : layer_get_id("Instances");
-    repeat (8) instance_create_layer(x, y - 20, _camada, obj_item_orange_segment);
+    var _prof = instance_exists(obj_player) ? obj_player.depth : depth;
+    repeat (8) instance_create_depth(x, y - 20, _prof, obj_item_orange_segment);
     instance_destroy();
 };
 

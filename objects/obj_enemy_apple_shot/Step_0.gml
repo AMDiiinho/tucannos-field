@@ -26,12 +26,12 @@ else {
     }
 }
 
-// passa por cima dos arbustos, mas quebra em qualquer outra parede
+// passa por cima dos muros de pedra, mas quebra em qualquer outra parede
 var _ws = ds_list_create();
 var _nw = instance_place_list(x, y, obj_wall, _ws, false);
 var _quebrou = false;
 for (var i = 0; i < _nw; i++) {
-    if (_ws[| i].object_index != obj_bush) { _quebrou = true; break; }
+    if (!_ws[| i].de_pedra) { _quebrou = true; break; }
 }
 ds_list_destroy(_ws);
 if (_quebrou) { instance_destroy(); exit; }

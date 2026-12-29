@@ -50,7 +50,7 @@
           -6,0,4,-2147483648,0,0,-2147483648,-7,0,-5,-2147483648,-46,0,-3,-2147483648,-5,0,-7,-2147483648,-3,0,
           -9,-2147483648,-3,0,-9,-2147483648,-4,0,-7,-2147483648,-3,0,-7,-2147483648,-7,0,-7,-2147483648,-2,0,
           -9,-2147483648,-2,0,-28,-2147483648,
-        ],"TileDataFormat":1,},"tilesetId":{"name":"ts_pomar_bushes","path":"tilesets/ts_pomar_bushes/ts_pomar_bushes.yy",},"userdefinedDepth":false,"visible":true,"x":0,"y":0,},
+        ],"TileDataFormat":1,},"tilesetId":{"name":"ts_stone_walls","path":"tilesets/ts_stone_walls/ts_stone_walls.yy",},"userdefinedDepth":false,"visible":true,"x":0,"y":0,},
     {"$GMRAssetLayer":"","%Name":"Assets","assets":[],"depth":300,"effectEnabled":true,"effectType":null,"gridX":16,"gridY":16,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Assets","properties":[],"resourceType":"GMRAssetLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRTileLayer":"","%Name":"Floor","depth":400,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Floor","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":18,"SerialiseWidth":23,"TileCompressedData":[
           -70,1,20,4,1,1,8,7,4,1,8,1,1,3,1,3,1,3,1,8,4,1,4,-5,1,17,2,8,8,4,8,1,5,1,3,1,1,8,2,1,5,8,8,-5,1,11,8,

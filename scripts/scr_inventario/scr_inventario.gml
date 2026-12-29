@@ -112,7 +112,7 @@ function inv_dropar(_lista, _i, _dir) {
 
     var _obj = global.inv_tipos[$ _s.tipo].objeto;
     repeat (_s.qtd) {
-        var _item = instance_create_layer(obj_player.x, obj_player.y - 8, obj_player.layer, _obj);
+        var _item = instance_create_depth(obj_player.x, obj_player.y - 8, obj_player.depth, _obj);
         var _dist = _item.RAIO_IMA + random_range(6, 18);   // sempre cai fora do raio de coleta
         var _base = _dir + random_range(-25, 25);
 

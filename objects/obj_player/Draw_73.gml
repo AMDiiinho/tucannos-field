@@ -1,17 +1,18 @@
-// barrinha de energia logo abaixo da sombra (no Draw End: nada da sala passa na frente dela)
+// rodinha de energia ao lado da cabeça (no Draw End: nada da sala passa na frente dela)
+// enche em sentido horário; cheia, os contornos ficam amarelo-alaranjados
 if (barra_tempo > 0) {
-    var _bx = floor(x) - 9, _by = floor(y) + 4;
-    var _alfa   = min(1, barra_tempo / BARRA_FADE);                    // fade out no finalzinho
-    var _dentro = sprite_get_width(spr_player_energybar_small) - 2;    // a parte de dentro do contorno
-    var _cheia  = (barra_mostrada >= energia_max);
-    var _larg   = _cheia ? _dentro : min(_dentro - 1, ceil(barra_mostrada / energia_max * _dentro));
+    var _alfa  = min(1, barra_tempo / BARRA_FADE);        // fade out no finalzinho
+    var _cheia = (barra_mostrada >= energia_max);
+    var _wx = floor(x) + RODA_X, _wy = floor(y) + RODA_Y;
+    var _total = array_length(roda_px);
+    var _qtd   = _cheia ? _total : min(_total - 1, ceil(barra_mostrada / energia_max * _total));
 
-    // 1 = carregando, 2 = verde claro: cheia, ou esvaziando depois de um golpe de barra cheia
-    var _quadro = (_cheia || (barra_mostrada > energia && golpe_forte)) ? 2 : 1;
-
-    draw_sprite_ext(spr_player_energybar_small, 0, _bx, _by, 1, 1, 0, c_white, _alfa);
-    if (brilho > 0) gpu_set_fog(true, c_white, 0, 0);                  // acabou de encher: pisca branco junto com ele
-    if (_larg > 0) draw_sprite_part_ext(spr_player_energybar_small, _quadro, 1, 1, _larg, 2, _bx + 1, _by + 1, 1, 1, c_white, _alfa);
+    draw_sprite_ext(spr_player_energywheel, _cheia ? 2 : 0, _wx, _wy, 1, 1, 0, c_white, _alfa);
+    if (brilho > 0) gpu_set_fog(true, c_white, 0, 0);     // acabou de encher: pisca branco junto com ele
+    for (var _i = 0; _i < _qtd; _i++) {
+        var _p = roda_px[_i];
+        draw_sprite_part_ext(spr_player_energywheel, 1, _p[0], _p[1], 1, 1, _wx + _p[0], _wy + _p[1], 1, 1, c_white, _alfa);
+    }
     if (brilho > 0) gpu_set_fog(false, c_white, 0, 0);
 }
 

@@ -17,7 +17,7 @@ var _dt_energia = min(delta_time / 1000000, 0.05);
 if (espera_recarga > 0) espera_recarga -= _dt_energia;
 else energia = min(energia_max, energia + VEL_RECARGA * _dt_energia);
 
-// barrinha: desce rápido até a energia de verdade e some um tempo depois do último ataque
+// rodinha: desce rápido até a energia de verdade e some um tempo depois do último ataque
 if (barra_mostrada > energia) barra_mostrada = max(energia, barra_mostrada - energia_max / BARRA_ESVAZIA * _dt_energia);
 else barra_mostrada = energia;
 if (barra_tempo > 0) barra_tempo -= _dt_energia;
@@ -66,7 +66,7 @@ if (atacando) {
             default: hx = x + ((lado == 1) ? 16 : -16); hy = y - 10;               break; // na frente
         }
 
-        var hb = instance_create_layer(hx, hy, layer, obj_player_hit);
+        var hb = instance_create_depth(hx, hy, depth, obj_player_hit);
         hb.image_xscale = hw / sprite_get_width(spr_player_hit);
         hb.image_yscale = hh / sprite_get_height(spr_player_hit);
         hb.forte = golpe_forte;

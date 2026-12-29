@@ -73,7 +73,7 @@ else if (rolando) {
 
     var bateu = false;
 
-    // paredes E arbustos (obj_bush é filho de obj_wall)
+    // paredes
     if (place_meeting(x + hs, y, obj_wall)) {
         while (!place_meeting(x + sign(hs), y, obj_wall)) x += sign(hs);
         hs = -hs;

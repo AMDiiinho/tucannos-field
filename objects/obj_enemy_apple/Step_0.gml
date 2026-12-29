@@ -50,7 +50,7 @@ if (tiro_cd <= 0) {
     _alvo_y += random_range(-erro_y, erro_y);            // e erra um pouco
     _alvo_y = clamp(_alvo_y, 16, room_height - 16);
 
-    var _s = instance_create_layer(_sx, _sy, layer, obj_enemy_apple_shot);
+    var _s = instance_create_depth(_sx, _sy, depth, obj_enemy_apple_shot);
     _s.dir  = point_direction(_sx, _sy, _alvo_x, _alvo_y);
     _s.vel  = tiro_vel;
     _s.dono = id;

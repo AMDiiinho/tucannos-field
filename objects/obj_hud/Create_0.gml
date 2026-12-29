@@ -1,5 +1,5 @@
 // Só DESENHA os corações. A vida de verdade (hp) fica no obj_player.
-// A energia é desenhada embaixo do tucano, no Draw End do obj_player.
+// A energia é desenhada ao lado da cabeça do tucano, no Draw End do obj_player.
 
 // ---------- ajustes (em pixels do jogo) ----------
 hud_x = 6;               // canto de cima à esquerda do primeiro coração
